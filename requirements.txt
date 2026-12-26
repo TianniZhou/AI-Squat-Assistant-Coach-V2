@@ -1,0 +1,11 @@
+# Python 3.12; tested/pinned package versions for the legacy MediaPipe Pose API.
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+streamlit==1.45.1
+# Keep MediaPipe's JAX dependencies compatible with NumPy 1.x.
+jax==0.4.38
+jaxlib==0.4.38
+# Streamlit's dataframe renderer must also support NumPy 1.x.
+pyarrow==19.0.1
+pandas==2.3.3
