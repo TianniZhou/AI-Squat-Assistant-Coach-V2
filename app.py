@@ -2,16 +2,7 @@
 
 import streamlit as st
 
-from squat_engine import NAMES, analyze_squat, compare_squats
-
-from original_squat_coach import DISPLAY_NAMES
-
-
-def display_status(status):
-    for key, name in DISPLAY_NAMES.items():
-        if status.endswith("] " + key):
-            return status[:-(len(key))] + name
-    return status
+from squat_engine import NAMES, COACH_NAMES, analyze_squat, compare_squats, score_label
 
 
 st.set_page_config(page_title="AI Squat Coach", page_icon="🏋️", layout="centered")
@@ -34,6 +25,16 @@ if "first_result" not in st.session_state:
 if "second_result" not in st.session_state:
     st.session_state.second_result = None
 
+# An earlier deployed version may still have scores without the new suggestions
+# in its session state. Start a new round rather than showing an incomplete result.
+if any(
+    result is not None and "suggestions" not in result
+    for result in (st.session_state.first_result, st.session_state.second_result)
+):
+    st.session_state.first_result = None
+    st.session_state.second_result = None
+    st.session_state.widget_round += 1
+
 
 def photo_input(prefix):
     round_id = st.session_state.widget_round
@@ -46,17 +47,28 @@ def photo_input(prefix):
 
 
 def show_analysis(result):
-    st.image(result["annotated_image"], caption="Model scores and estimated pose landmarks", use_container_width=True)
+    # The photo contains the skeleton only. All scores appear directly below it.
+    st.image(result["annotated_image"], caption="Estimated body landmarks", use_container_width=True)
     col1, col2, col3 = st.columns(3)
-    col1.metric("Total", f'{result["total"]}/100')
-    col2.metric("Knee angle (included)", f'{result["knee_angle"]:.0f}°')
+    col1.metric("Total score", f'{result["total"]}/100')
+    col2.metric("Knee angle", f'{result["knee_angle"]:.0f}°')
     col3.metric("Torso angle", f'{result["torso_angle"]:.0f}°')
     for warning in result.get("quality_warnings", []):
         st.warning(warning)
-    st.write("**Model-based movement feedback:**")
-    st.caption("GOOD, OK and LOW are model score bands, not clinical judgments.")
-    for status, message in result["feedback"]:
-        st.write(f"**{display_status(status)}** — {message}")
+
+    st.write("**Your scores**")
+    st.caption("GOOD: 80 or above · OK: 60 to below 80 · LOW: below 60")
+    for name in NAMES:
+        score = result["scores"][name]
+        st.write(f"**{score_label(name, score)}:** {score:.1f}/100")
+
+
+def show_suggestions(result, heading):
+    # Keep scores and practical suggestions separate.
+    st.write(f"**{heading}**")
+    for name in NAMES:
+        st.write(f"**{COACH_NAMES[name]}:** {result['suggestions'][name]}")
+    st.caption("Try one small, comfortable change at a time. Balance and hip load are estimates, not direct measurements. These suggestions follow the model, not universal squat rules.")
 
 
 def run_analysis(file, key):
@@ -88,9 +100,10 @@ if st.session_state.first_result is None:
 else:
     st.subheader("Step 1 · Your first results")
     show_analysis(st.session_state.first_result)
+    show_suggestions(st.session_state.first_result, "Suggestions for your next squat")
 
     if st.session_state.second_result is None:
-        st.info("Review the model-based feedback, then take another picture under similar conditions.")
+        st.info("Try a small adjustment using the suggestions above, then take another photo under similar conditions.")
         st.subheader("Step 2 · Second squat photo")
         second_photo = photo_input("second")
         if st.button("Analyze second photo & compare", type="primary", disabled=second_photo is None, use_container_width=True):
@@ -113,7 +126,7 @@ else:
 
         rows = [
             {
-                "Metric": DISPLAY_NAMES[name],
+                "Metric": COACH_NAMES[name],
                 "Before": round(before["scores"][name], 1),
                 "After": round(after["scores"][name], 1),
                 "Change": f'{comparison["changes"][name]:+0.1f}',
@@ -122,10 +135,9 @@ else:
         ]
         st.dataframe(rows, hide_index=True, use_container_width=True)
 
-        st.write("**Scores that increased:** " + (", ".join(DISPLAY_NAMES[name] for name in comparison["improved"]) or "No clear score increases this time."))
-        st.write("**Scores that decreased:** " + (", ".join(DISPLAY_NAMES[name] for name in comparison["declined"]) or "No substantial decreases."))
-        st.write("**Scores that stayed similar:** " + (", ".join(DISPLAY_NAMES[name] for name in comparison["similar"]) or "None."))
-        st.success(f'**Suggested focus: {DISPLAY_NAMES[comparison["next_focus"]]}**\n\n{comparison["next_advice"]}')
+        show_suggestions(after, "Suggestions for your second squat")
+        st.write(f"**Comparison:** {comparison['summary']}")
+
         st.caption("Score changes indicate closer or farther alignment with the current model, not proof of improved technique, safety, or injury risk. Compare photos from the same angle and squat phase.")
 
     if st.button("🔄 Start over with two new photos", use_container_width=True):

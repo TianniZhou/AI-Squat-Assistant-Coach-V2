@@ -429,7 +429,25 @@ def evaluate_landmarks(shoulder, hip, knee, ankle, w, h):
     scores = dict(zip(NAMES, [s1, s2, s3, s4, s5, s6]))
 
     # Keep the original undefined-ratio fallback without implying a measured load.
-    hip_ratio_defined = abs(estimate_com_x(shoulder, hip, knee, ankle) - knee[0]) != 0
+    com = estimate_com_x(shoulder, hip, knee, ankle)
+    hip_ratio_defined = abs(com - knee[0]) != 0
+
+    # Extra geometry for understandable coaching suggestions only.
+    # Positive offsets point forward, regardless of the direction in the photo.
+    # These values do not change any of the six scores or their weights.
+    forward = 1 if facing_right else -1
+    support_point = ankle[0] + forward * leg_len * 0.35
+    coordination_low, coordination_high = coordination_reference_range(knee_angle)
+    coaching_details = {
+        "balance_offset": (com - support_point) * forward,
+        "torso_forward": (shoulder[0] - hip[0]) * forward,
+        "coordination_low": coordination_low,
+        "coordination_high": coordination_high,
+        "posture_direction": posture_dir,
+        "hip_ratio_defined": hip_ratio_defined,
+        "com_from_hip": (com - hip[0]) * forward,
+    }
+
     warnings = []
     if not hip_ratio_defined:
         warnings.append("The hip-to-knee distance ratio is undefined. Its original 50-point fallback is included in the total.")
@@ -440,6 +458,7 @@ def evaluate_landmarks(shoulder, hip, knee, ankle, w, h):
         "knee_angle": knee_angle, "torso_angle": torso_angle,
         "facing": "RIGHT" if facing_right else "LEFT",
         "quality_warnings": warnings,
+        "coaching_details": coaching_details,
     }
 
 
@@ -469,31 +488,16 @@ def landmark_visibility_warning(landmarks, pose_module):
 
 
 def annotate_image(img, pose_landmarks, result, pose_module, drawing_module):
-    import cv2
-
+    """Draw pose landmarks and connections only; scores appear below the photo."""
     annotated = img.copy()
-    drawing_module.draw_landmarks(annotated, pose_landmarks, pose_module.POSE_CONNECTIONS)
-    # Preserve the original color scheme and score order. Scale text to the image.
-    h, w = annotated.shape[:2]
-    x = max(2, min(50, w // 20))
-    scale = max(0.28, min(1.0, w / 500, h / 360))
-    line_step = max(12, int(30 * scale))
-    y0 = max(12, int(50 * scale))
-    thickness = max(1, round(2 * scale))
-    cv2.putText(annotated, f"TOTAL: {result['total']}", (x, y0),
-                cv2.FONT_HERSHEY_SIMPLEX, scale, (180,150,200), thickness)
-    colors_and_labels = [
-        ("Depth", "Depth", (110,160,130)),
-        ("Core", "Balance proxy", (160,140,100)),
-        ("Coordination", "Trunk-knee", (100,190,190)),
-        ("Posture", "Posture", (120,140,210)),
-        ("Hip Load", "Hip ratio proxy", (180,120,160)),
-        ("Knee Track", "Knee disp.", (100,100,200)),
-    ]
-    for i, (key, label, color) in enumerate(colors_and_labels, 1):
-        y = y0 + i * line_step
-        cv2.putText(annotated, f"{label}: {int(result['scores'][key])}", (x, y),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6 * scale, color, thickness)
+    # One visible color for the skeleton, without any text or score overlays.
+    landmark_style = drawing_module.DrawingSpec(color=(0, 220, 255), thickness=2, circle_radius=3)
+    connection_style = drawing_module.DrawingSpec(color=(0, 220, 255), thickness=2)
+    drawing_module.draw_landmarks(
+        annotated, pose_landmarks, pose_module.POSE_CONNECTIONS,
+        landmark_drawing_spec=landmark_style,
+        connection_drawing_spec=connection_style,
+    )
     return annotated
 
 
