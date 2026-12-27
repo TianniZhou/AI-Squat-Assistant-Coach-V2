@@ -109,10 +109,10 @@ def run_analysis(file, key):
 with st.expander("📷 Photo tips (important for accurate landmarks)", expanded=True):
     st.write("AI can misplace body landmarks, especially the ankle of the foot farther from the camera. Follow these tips for a clearer photo:")
     st.markdown(
-        "- Take a **full-body side-view photo** at the bottom of your comfortable squat.\n"
-        "- Ask the photographer to **crouch down, hold the phone around your hip height while you squat, and keep it level**. Do not aim down from above. Step back if needed to fit your full body in the frame.\n"
-        "- From the side, your two shoulders should appear roughly level and your two feet should appear at roughly the same height, with some overlap being normal. Adjust the camera, not your natural squat stance.\n"
-        "- Make sure your shoulders, hips, knees, ankles and shoes are in the frame. Use similar lighting, height, distance, angle and squat phase for both photos.\n"
+        "- Take a **full-body side-view photo**.\n"
+        "- Ask the photographer to **crouch down**, hold the phone at **hip height** while you squat, and keep it **level**. Do not aim down from above. Step back if needed to fit your full body in the frame.\n"
+        "- From the side, your two shoulders should appear roughly **level** and your two feet should appear at roughly **the same height**, with some overlap being normal. Adjust the camera, not your natural squat stance.\n"
+        "- Make sure your shoulders, hips, knees, ankles and shoes are **in the frame**. Use similar lighting, height, distance, angle and squat phase for both photos.\n"
         "- After analysis, check the yellow landmarks, especially both ankle markers. If they are clearly misplaced, tap **Retake first photo** or **Retake second photo**."
     )
 
