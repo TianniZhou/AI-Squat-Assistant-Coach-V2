@@ -84,7 +84,7 @@ These references provide scientific background, not validation of my model's equ
 - The initial sample was small and relied on my own judgment. Independent evaluation by qualified movement professionals and comparison with reference measurements are needed.
 - The app uses pretrained pose estimation and rule-based scoring. It does not learn automatically from user photos or previous scores.
 
-Next, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
+In the future, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
 
 **Developed by Tianni Zhou · Temple University**
 
