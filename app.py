@@ -46,15 +46,33 @@ def photo_input(prefix):
     return camera if camera is not None else upload
 
 
-def show_analysis(result):
+def retake_photo(which):
+    """Clear only the selected attempt and any comparison that depends on it."""
+    if which == "first":
+        st.session_state.first_result = None
+    st.session_state.second_result = None
+    # New widget keys clear old camera captures and uploads.
+    st.session_state.widget_round += 1
+    st.rerun()
+
+
+def show_analysis(result, which):
     # The photo contains the skeleton only. All scores appear directly below it.
     st.image(result["annotated_image"], caption="Estimated body landmarks", use_container_width=True)
+    for warning in result.get("quality_warnings", []):
+        st.warning(warning)
+    st.caption(
+        "Check that the yellow joint markers are correctly positioned, especially "
+        "on both ankles. If any marker is clearly misplaced, retake the photo "
+        "rather than relying on its scores."
+    )
+    if st.button(f"Retake {which} photo", key=f"retake_{which}", use_container_width=True):
+        retake_photo(which)
+
     col1, col2, col3 = st.columns(3)
     col1.metric("Total score", f'{result["total"]}/100')
     col2.metric("Knee angle", f'{result["knee_angle"]:.0f}°')
     col3.metric("Torso angle", f'{result["torso_angle"]:.0f}°')
-    for warning in result.get("quality_warnings", []):
-        st.warning(warning)
 
     st.write("**Your scores**")
     st.caption("GOOD: 80 or above · OK: 60 to below 80 · LOW: below 60")
@@ -88,8 +106,15 @@ def run_analysis(file, key):
         return False
 
 
-with st.expander("📷 Photo tips (important for fair comparison)", expanded=True):
-    st.write("Use a **full-body side view** at the bottom of your squat. Keep the phone at roughly the **same height, distance and angle** for both photos. Keep lighting and exercise conditions similar. Avoid hiding your hip, knee or ankle.")
+with st.expander("📷 Photo tips (important for accurate landmarks)", expanded=True):
+    st.write("AI can misplace body landmarks, especially the ankle of the foot farther from the camera. Follow these tips for a clearer photo:")
+    st.markdown(
+        "- Take a **full-body side-view photo** at the bottom of your comfortable squat.\n"
+        "- Ask the photographer to **crouch down, hold the phone around your hip height while you squat, and keep it level**. Do not aim down from above. Step back if needed to fit your full body in the frame.\n"
+        "- From the side, your two shoulders should appear roughly level and your two feet should appear at roughly the same height, with some overlap being normal. Adjust the camera, not your natural squat stance.\n"
+        "- Make sure your shoulders, hips, knees, ankles and shoes are in the frame. Use similar lighting, height, distance, angle and squat phase for both photos.\n"
+        "- After analysis, check the yellow landmarks, especially both ankle markers. If they are clearly misplaced, tap **Retake first photo** or **Retake second photo**."
+    )
 
 if st.session_state.first_result is None:
     st.subheader("Step 1 · First squat photo")
@@ -97,9 +122,11 @@ if st.session_state.first_result is None:
     if st.button("Analyze first photo", type="primary", disabled=first_photo is None, use_container_width=True):
         if run_analysis(first_photo, "first_result"):
             st.rerun()
+    if first_photo is not None and st.button("Choose another first photo", key="clear_first_input"):
+        retake_photo("first")
 else:
     st.subheader("Step 1 · Your first results")
-    show_analysis(st.session_state.first_result)
+    show_analysis(st.session_state.first_result, "first")
     show_suggestions(st.session_state.first_result, "Suggestions for your next squat")
 
     if st.session_state.second_result is None:
@@ -109,10 +136,12 @@ else:
         if st.button("Analyze second photo & compare", type="primary", disabled=second_photo is None, use_container_width=True):
             if run_analysis(second_photo, "second_result"):
                 st.rerun()
+        if second_photo is not None and st.button("Choose another second photo", key="clear_second_input"):
+            retake_photo("second")
     else:
         st.divider()
         st.subheader("Step 2 · Your second results")
-        show_analysis(st.session_state.second_result)
+        show_analysis(st.session_state.second_result, "second")
 
         st.divider()
         st.subheader("Step 3 · Compare your scores")
@@ -141,11 +170,6 @@ else:
         st.caption("Score changes indicate closer or farther alignment with the current model, not proof of improved technique, safety, or injury risk. Compare photos from the same angle and squat phase.")
 
     if st.button("🔄 Start over with two new photos", use_container_width=True):
-        st.session_state.first_result = None
-        st.session_state.second_result = None
-        # New widget keys prevent old uploads from being reused, and avoid
-        # altering widget state after the widgets were already instantiated.
-        st.session_state.widget_round += 1
-        st.rerun()
+        retake_photo("first")
 
 st.caption("Demo MVP · No account needed · Uploaded photos are processed on the app server for this session. The app does not create permanent photo files.")

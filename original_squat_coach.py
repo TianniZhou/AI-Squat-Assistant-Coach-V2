@@ -467,23 +467,40 @@ def evaluate_landmarks(shoulder, hip, knee, ankle, w, h):
 # ============================================================================
 
 def landmark_visibility_warning(landmarks, pose_module):
-    """Return a heuristic photo-quality warning, not a validated cutoff.
+    """Check the eight landmarks used by the original scoring model.
 
-    The original model averages both sides, including a possibly occluded side.
-    A visibility value is an estimate of visibility, not landmark accuracy.
+    0.5 is a heuristic visibility cutoff, not a validated accuracy threshold.
+    A far-side joint can be partly hidden in a normal side view, so one low
+    visibility estimate produces a warning rather than automatically rejecting
+    the photo. If both sides of a required joint are unreliable, stop scoring.
     """
-    values = []
+    low_visibility = []
     for name in ("SHOULDER", "HIP", "KNEE", "ANKLE"):
+        values = []
         for side in ("LEFT", "RIGHT"):
             idx = getattr(pose_module.PoseLandmark, f"{side}_{name}").value
             if idx >= len(landmarks):
-                return "Required landmarks are missing. Retake the image."
+                raise ValueError("Required body landmarks are missing. Please retake a full-body side-view photo.")
             value = getattr(landmarks[idx], "visibility", None)
-            if value is not None:
-                values.append(value)
-    if values and any(not math.isfinite(v) or v < 0.5 for v in values):
-        return ("At least one required landmark has low estimated visibility. "
-                "The left/right averaging may be less reliable; consider retaking the photo.")
+            if value is None or not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError("Landmark visibility could not be checked. Please retake a clear side-view photo.")
+            values.append(value)
+
+        if all(value < 0.5 for value in values):
+            raise ValueError(
+                f"Please retake your photo. Neither {name.lower()} was clearly detected. "
+                "Keep your full body in the frame and hold the camera level."
+            )
+        if any(value < 0.5 for value in values):
+            low_visibility.append(name.lower())
+
+    if low_visibility:
+        joints = ", ".join(low_visibility)
+        return (
+            f"Some landmarks may be unreliable ({joints}). "
+            "Check the yellow joint markers, especially the far-side ankle. "
+            "If a marker is misplaced, retake the photo instead of using these scores."
+        )
     return None
 
 
@@ -519,13 +536,14 @@ def analyze_image(img):
 
     h, w, _ = img.shape
     lm = results.pose_landmarks.landmark # Extract 33 body landmarks
+    # Check photo quality before computing any scores.
+    warning = landmark_visibility_warning(lm, mp_pose)
     shoulder = get_average_point(lm, w, h, "SHOULDER", "SHOULDER", mp_pose) # Average left and right
     hip = get_average_point(lm, w, h, "HIP", "HIP", mp_pose)
     knee = get_average_point(lm, w, h, "KNEE", "KNEE", mp_pose)
     ankle = get_average_point(lm, w, h, "ANKLE", "ANKLE", mp_pose)
 
     result = evaluate_landmarks(shoulder, hip, knee, ankle, w, h)
-    warning = landmark_visibility_warning(lm, mp_pose)
     if warning:
         result["quality_warnings"].append(warning)
 

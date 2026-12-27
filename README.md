@@ -4,7 +4,7 @@
 
 AI Squat Coach is an independent project that helps users understand their squat position, receive simple movement suggestions, and compare two attempts using a mobile-friendly web app. My goal is to make movement feedback more accessible to people who may not have access to personal coaching.
 
-[Original Python project (V1)](https://github.com/TianniZhou/AI-Squat-Assistant-Coach) · [Earlier hackathon demo](https://www.loom.com/share/9f69a7f9557f461291ba136681fc4142)
+[Live App (Streamlit)](https://ai-squat-assistant-coach-v2.streamlit.app/) · [Original Python project (V1)](https://github.com/TianniZhou/AI-Squat-Assistant-Coach) · [Earlier hackathon demo](https://www.loom.com/share/9f69a7f9557f461291ba136681fc4142)
 
 ## Development Journey
 
@@ -15,8 +15,8 @@ AI Squat Coach is an independent project that helps users understand their squat
 
 ## How It Works
 
-1. Take or upload a full-body, side-view squat photo.
-2. View the body landmarks, overall score, and six metric scores.
+1. Take or upload a full-body, side-view squat photo with a level, lowered camera.
+2. Check the estimated body landmarks, especially both ankles, before using the overall and six metric scores. Use the retake button if the markers are misplaced.
 3. Read a specific suggestion for each metric and try a comfortable adjustment.
 4. Take a second photo under similar conditions. Compare scores, read updated suggestions, and see which metrics increased, decreased, or stayed similar.
 
@@ -79,7 +79,7 @@ These references provide scientific background, not validation of my model's equ
 
 ## Limitations & Next Steps
 
-- The app analyzes static 2D photos, not movement over time. Camera position, body proportions, lighting, and landmark visibility can affect the results.
+- The app analyzes static 2D photos, not movement over time. Camera position, body proportions, lighting, and landmark visibility can affect the results. A heuristic visibility check warns when one side of a required joint has low visibility and rejects the photo if both sides do. This check cannot guarantee correct landmark positions; users should inspect the skeleton and retake inaccurate photos.
 - Balance and hip load are geometric estimates, not direct measurements of balance, muscle activity, or joint forces. A higher score means closer agreement with the current model, not necessarily better technique or lower injury risk.
 - The initial sample was small and relied on my own judgment. Independent evaluation by qualified movement professionals and comparison with reference measurements are needed.
 - The app uses pretrained pose estimation and rule-based scoring. It does not learn automatically from user photos or previous scores.
