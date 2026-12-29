@@ -87,4 +87,4 @@ These references provide scientific background, not validation of my model's equ
 In the future, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
 
 
-*This is an experimental educational tool, not a substitute for professional coaching or medical assessment.*
+**This is an experimental educational tool, not a substitute for professional coaching or medical assessment.*
