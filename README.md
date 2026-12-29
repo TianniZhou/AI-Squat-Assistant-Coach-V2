@@ -75,7 +75,7 @@ Selected references that informed the project:
 - [Fry et al. (2003) — Knee position and joint torques](https://pubmed.ncbi.nlm.nih.gov/14636100/)
 - [Illmeier & Rechberger (2023) — Anterior knee displacement](https://doi.org/10.3390/jcm12082955)
 
-These references provide scientific background, not validation of my model's equations or thresholds.
+**These references provide scientific background, not validation of my model's equations or thresholds.
 
 ## Limitations & Next Steps
 
