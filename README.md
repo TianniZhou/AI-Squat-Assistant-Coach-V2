@@ -8,7 +8,7 @@ AI Squat Coach is an independent project that helps users understand their squat
 
 ## Development Journey
 
-- **Python course final project:** Drawing on my experience as a competitive athlete, AI-assisted brainstorming, and biomechanics literature, I designed six scoring metrics and built a standalone Python program using MediaPipe Pose.
+- **Python course final project:** Drawing on my experience as a competitive athlete and biomechanics literature, I designed six scoring metrics and built a Python program using MediaPipe Pose.
 - **Model development:** I manually scored seven initial photos to build and calibrate the scoring framework. I then rated thirteen additional images, compared my ratings with the program's scores, reconsidered some of my own ratings, and made further adjustments to the scoring rules and penalty curves. This helped me recognize how subjective visual judgments can influence assessment. Both sets were used to refine the model, not as independent validation data.
 - **Hack for Humanity PHL, October 2026:** I adapted my existing Python program into a mobile-friendly Streamlit app, allowing users to take or upload photos, receive feedback, and compare attempts without running code.
 - **HCI-informed iteration:** Through my involvement in Temple University's Human-Computer Interaction Lab, I continued developing the project independently. More than 20 people informally tried the tool and provided feedback. I used their input to simplify the interface and make suggestions more specific and easier to follow. This was informal user testing, not a formal lab study.
