@@ -4,7 +4,7 @@
 
 AI Squat Coach is an independent project that helps users understand their squat position, receive simple movement suggestions, and compare two attempts using a mobile-friendly web app. My goal is to make movement feedback more accessible to people who may not have access to personal coaching.
 
-[Live App (Streamlit)](https://ai-squat-assistant-coach-v2.streamlit.app/) · [Original Python project](https://github.com/TianniZhou/AI-Squat-Assistant-Coach) · [Earlier hackathon demo](https://www.loom.com/share/9f69a7f9557f461291ba136681fc4142)
+[Live App (Streamlit)](https://ai-squat-assistant-coach-v2.streamlit.app/) · [Earlier hackathon demo](https://www.loom.com/share/9f69a7f9557f461291ba136681fc4142)
 
 ## Development Journey
 
