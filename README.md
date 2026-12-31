@@ -85,6 +85,3 @@ Selected references that informed the project:
 - The app uses pretrained pose estimation and rule-based scoring. It does not learn automatically from user photos or previous scores.
 
 In the future, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
-
-
-**This is an experimental educational tool, not a substitute for professional coaching or medical assessment.*
