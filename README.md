@@ -77,15 +77,6 @@ Selected references that informed the project:
 
 *These references provide scientific background, not validation of my model's equations or thresholds.
 
-## Limitations & Next Steps
-
-- The app analyzes static 2D photos, not movement over time. Camera position, body proportions, lighting, and landmark visibility can affect the results. A heuristic visibility check warns when one side of a required joint has low visibility and rejects the photo if both sides do. This check cannot guarantee correct landmark positions; users should inspect the skeleton and retake inaccurate photos.
-- Balance and hip load are geometric estimates, not direct measurements of balance, muscle activity, or joint forces. A higher score means closer agreement with the current model, not necessarily better technique or lower injury risk.
-- The initial sample was small and relied on my own judgment. Independent evaluation by qualified movement professionals and comparison with reference measurements are needed.
-- The app uses pretrained pose estimation and rule-based scoring. It does not learn automatically from user photos or previous scores.
-
-In the future, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
-
 ## Limitations
 
 - **Static 2D analysis:** The app evaluates static photos rather than movement over time. Camera position, body proportions, lighting, and landmark visibility can affect the results. The visibility check helps identify potentially unreliable landmarks but cannot guarantee accurate pose estimation.
