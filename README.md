@@ -85,3 +85,21 @@ Selected references that informed the project:
 - The app uses pretrained pose estimation and rule-based scoring. It does not learn automatically from user photos or previous scores.
 
 In the future, I hope to improve feedback through further user testing, explore opt-in data collection with informed consent and appropriate privacy protections, incorporate expert ratings, and investigate video analysis and more adaptive scoring.
+
+## Limitations
+
+- **Static 2D analysis:** The app evaluates static photos rather than movement over time. Camera position, body proportions, lighting, and landmark visibility can affect the results. The visibility check helps identify potentially unreliable landmarks but cannot guarantee accurate pose estimation.
+
+- **Biomechanical estimates:** Balance and hip load are estimated using body geometry rather than directly measured balance, muscle activity, or joint forces. A higher score indicates closer agreement with the current scoring model, not necessarily better technique or lower injury risk.
+
+- **Limited model evaluation:** The scoring framework was developed using a small sample and my own judgment. Further evaluation using expert ratings, independent samples, and objective reference measurements is needed.
+
+- **Fixed scoring and limited progress tracking:** The app uses pretrained pose estimation and rule-based scoring. It compares two attempts but does not automatically learn from previous results, store long-term progress, or adapt its scoring to individual users.
+
+## Future Directions
+
+- **Strengthen scoring validity:** Incorporate expert ratings and objective biomechanical measurements to refine and independently evaluate the scoring system.
+
+- **Improve movement analysis:** Explore video-based assessment to capture movement patterns over time rather than relying solely on static positions.
+
+- **Track and evaluate long-term progress:** Develop an opt-in history feature with informed consent and appropriate privacy protections. Use repeated assessments and user feedback to investigate actual improvements over time and develop more personalized coaching recommendations.
